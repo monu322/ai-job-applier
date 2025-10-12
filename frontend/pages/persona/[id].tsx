@@ -10,7 +10,7 @@ export default function PersonaDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [reparseLoading, setReparseLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const [jobs, setJobs] = useState<any[]>([]);
+  const [jobsBySearch, setJobsBySearch] = useState<{ [key: string]: any[] }>({});
   const [jobsLoading, setJobsLoading] = useState(false);
 
   useEffect(() => {
@@ -98,18 +98,19 @@ export default function PersonaDetailsPage() {
       
       const data = await response.json();
       
-      setJobs(data.jobs || []);
-      
-      if ((data.jobs || []).length > 0) {
+      // Use the jobs_by_search from API response
+      if (data.jobs_by_search && Object.keys(data.jobs_by_search).length > 0) {
+        setJobsBySearch(data.jobs_by_search);
         setMessage(`✅ Found ${data.total_found} total jobs from ${data.search_results?.length || 0} searches!`);
       } else {
+        setJobsBySearch({});
         const searchedTitles = data.search_results?.map((r: any) => r.title).join(', ') || 'your profile titles';
         setMessage(`⚠️ No jobs found for: ${searchedTitles}. Try updating your job search titles or location in the profile editor, or the Adzuna API may not have jobs matching these exact criteria in your location.`);
       }
     } catch (error: any) {
       console.error('Error fetching jobs:', error);
       setMessage(`❌ Error: ${error.message}`);
-      setJobs([]);
+      setJobsBySearch({});
     } finally {
       setJobsLoading(false);
     }
@@ -404,39 +405,48 @@ export default function PersonaDetailsPage() {
             </button>
           </div>
 
-          {jobs.length === 0 ? (
+          {Object.keys(jobsBySearch).length === 0 ? (
             <p className="text-gray-500 text-center py-8">No jobs loaded yet. Click "Fetch Jobs" to search based on this persona's profile.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {jobs.map((job) => (
-                    <tr key={job.id}>
-                      <td className="px-4 py-4">
-                        <div className="text-sm font-medium text-gray-900">{job.title}</div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="text-sm text-gray-500">{job.company}</div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <Link
-                          href={`/?job=${job.id}`}
-                          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 inline-block"
-                        >
-                          Apply
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-6">
+              {Object.entries(jobsBySearch).map(([searchTitle, jobs]) => (
+                <div key={searchTitle} className="border rounded-lg overflow-hidden">
+                  <div className="bg-gray-100 px-4 py-3 border-b">
+                    <h3 className="font-semibold text-gray-900">
+                      {searchTitle} <span className="text-gray-600 font-normal">({jobs.length} jobs)</span>
+                    </h3>
+                  </div>
+                  <div className="divide-y divide-gray-200">
+                    {jobs.map((job: any) => (
+                      <div key={job.id} className="p-4 hover:bg-gray-50">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex-1">
+                            <h4 className="text-lg font-medium text-gray-900 mb-1">{job.title}</h4>
+                            <p className="text-sm text-gray-600 mb-2">{job.company}</p>
+                            <a
+                              href={job.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center"
+                            >
+                              View Job Posting
+                              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                              </svg>
+                            </a>
+                          </div>
+                          <Link
+                            href={`/?job=${job.id}`}
+                            className="ml-4 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 whitespace-nowrap"
+                          >
+                            Apply
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

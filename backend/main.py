@@ -327,6 +327,7 @@ async def get_jobs(profile_id: Optional[int] = None):
     
     all_filtered_jobs = []
     search_results = []  # Track search details
+    jobs_by_search = {}  # Track which search found which jobs
     
     try:
         async with httpx.AsyncClient() as client:
@@ -373,7 +374,8 @@ async def get_jobs(profile_id: Optional[int] = None):
                         jobs_found = data.get("count", 0)
                         results = data.get("results", [])
                         
-                        # Parse Adzuna API format
+                        # Parse Adzuna API format and group by search
+                        search_jobs = []
                         for job_data in results:
                             job = Job(
                                 id=str(job_data.get("id", uuid.uuid4())),
@@ -383,9 +385,14 @@ async def get_jobs(profile_id: Optional[int] = None):
                                 description=job_data.get("description", ""),
                                 source="adzuna"
                             )
-                            # Avoid duplicates
+                            # Avoid duplicates in all_filtered_jobs
                             if not any(j.id == job.id for j in all_filtered_jobs):
                                 all_filtered_jobs.append(job)
+                                search_jobs.append(job.model_dump())
+                        
+                        # Store jobs for this search
+                        if search_jobs:
+                            jobs_by_search[search_title] = search_jobs
                         
                         search_results.append({
                             "title": search_title,
@@ -433,9 +440,10 @@ async def get_jobs(profile_id: Optional[int] = None):
         if all_filtered_jobs:
             await db.upsert_jobs(all_filtered_jobs)
         
-        # Return jobs with search metadata
+        # Return jobs with search metadata and grouping
         return {
             "jobs": [job.model_dump() for job in all_filtered_jobs[:20]],
+            "jobs_by_search": jobs_by_search,
             "search_results": search_results,
             "total_found": len(all_filtered_jobs)
         }
