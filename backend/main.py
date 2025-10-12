@@ -331,8 +331,8 @@ async def get_jobs(profile_id: Optional[int] = None):
     
     try:
         async with httpx.AsyncClient() as client:
-            # If profile has job_search_titles, search for each one
-            if profile and profile.job_search_titles:
+            # If profile has titles, search for each one
+            if profile and profile.titles:
                 # Build location string - prioritize city + county over country
                 location = None
                 if profile.city and profile.county:
@@ -351,7 +351,7 @@ async def get_jobs(profile_id: Optional[int] = None):
                     # Final fallback
                     location = "UK"
                 
-                for search_title in profile.job_search_titles:
+                for search_title in profile.titles:
                     # Adzuna API format: https://api.adzuna.com/v1/api/jobs/{country}/search/{page}
                     search_url = f"https://api.adzuna.com/v1/api/jobs/{adzuna_country}/search/1"
                     

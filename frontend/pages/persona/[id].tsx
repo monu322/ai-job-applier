@@ -165,7 +165,7 @@ export default function PersonaDetailsPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-6 py-8">
         {message && (
           <div className={`mb-4 p-3 rounded ${message.includes('Error') ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
             {message}
@@ -421,9 +421,9 @@ export default function PersonaDetailsPage() {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Search Query</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Search Query</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Link</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                   </tr>
@@ -432,15 +432,15 @@ export default function PersonaDetailsPage() {
                   {jobs.map((job: any) => (
                     <tr key={job.id} className="hover:bg-gray-50">
                       <td className="px-4 py-4">
-                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                          {job.search_query}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4">
                         <div className="text-sm font-medium text-gray-900">{job.title}</div>
                       </td>
                       <td className="px-4 py-4">
                         <div className="text-sm text-gray-600">{job.company}</div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                          {job.search_query}
+                        </span>
                       </td>
                       <td className="px-4 py-4">
                         <a
